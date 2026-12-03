@@ -20,6 +20,24 @@
     else if (/Mobi|Android/.test(ua)) cls.add('mobile');
   })();
 </script>
+<!-- Meta Pixel Code (loads only after cookie consent) -->
+<script>
+  function loadMetaPixel() {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1774276067398407');
+    fbq('track', 'PageView');
+  }
+  try { if (localStorage.getItem('recomly-cookies') === 'granted') loadMetaPixel(); } catch (e) {}
+</script>
+<!-- End Meta Pixel Code -->
 
 <style>
   :root {
@@ -333,6 +351,7 @@
       <a href="privacy" class="hover:text-primary transition-colors" data-i18n="footer.privacy">Polityka prywatności</a>
       <a href="terms" class="hover:text-primary transition-colors" data-i18n="footer.terms">Regulamin</a>
       <a href="https://auth.recomly.app/delete-account/" target="_blank" rel="noopener" class="hover:text-primary transition-colors" data-i18n="footer.deleteAccount">Usuń konto</a>
+      <button id="cookie-settings" type="button" class="hover:text-primary transition-colors" data-i18n="footer.cookies">Ustawienia cookies</button>
       <a href="https://www.instagram.com/recomly_app" target="_blank" rel="noopener" aria-label="Instagram" class="hover:text-primary transition-colors">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="2" y="2" width="20" height="20" rx="5"/>
@@ -363,7 +382,8 @@
     <p class="text-xs sm:text-sm text-[var(--muted)] text-center sm:text-left" data-i18n="cookie.text">Ta strona wykorzystuje pliki cookies w celach analitycznych i marketingowych.</p>
     <div class="flex items-center gap-2 flex-shrink-0">
       <a href="privacy" class="text-xs sm:text-sm text-primary underline px-2 sm:px-3 py-2" data-i18n="cookie.more">Dowiedz się więcej</a>
-      <button id="cookie-ok" class="text-xs sm:text-sm bg-primary text-white px-4 sm:px-5 py-2 rounded-full font-semibold hover:bg-primary-dark transition-colors" data-i18n="cookie.ok">OK</button>
+      <button id="cookie-reject" type="button" class="text-xs sm:text-sm border border-[var(--border)] text-[var(--text)] px-4 sm:px-5 py-2 rounded-full font-semibold hover:border-primary transition-colors" data-i18n="cookie.reject">Odrzuć</button>
+      <button id="cookie-ok" type="button" class="text-xs sm:text-sm bg-primary text-white px-4 sm:px-5 py-2 rounded-full font-semibold hover:bg-primary-dark transition-colors" data-i18n="cookie.ok">Akceptuj</button>
     </div>
   </div>
 </div>
@@ -399,9 +419,11 @@
       "footer.privacy": "Polityka prywatności",
       "footer.terms": "Regulamin",
       "footer.deleteAccount": "Usuń konto",
+      "footer.cookies": "Ustawienia cookies",
       "cookie.text": "Ta strona wykorzystuje pliki cookies w celach analitycznych i marketingowych.",
       "cookie.more": "Dowiedz się więcej",
-      "cookie.ok": "OK"
+      "cookie.reject": "Odrzuć",
+      "cookie.ok": "Akceptuj"
     },
     en: {
       "nav.cta": "Download the app",
@@ -431,9 +453,11 @@
       "footer.privacy": "Privacy policy",
       "footer.terms": "Terms",
       "footer.deleteAccount": "Delete account",
+      "footer.cookies": "Cookie settings",
       "cookie.text": "This site uses cookies for analytics and marketing purposes.",
       "cookie.more": "Learn more",
-      "cookie.ok": "OK"
+      "cookie.reject": "Reject",
+      "cookie.ok": "Accept"
     }
   };
 
@@ -487,8 +511,24 @@
 
   // Cookie banner
   const banner = document.getElementById('cookie-banner');
-  setTimeout(() => banner.classList.remove('translate-y-full'), 1200);
-  document.getElementById('cookie-ok').addEventListener('click', () => banner.classList.add('translate-y-full'));
+  let consent = null;
+  try { consent = localStorage.getItem('recomly-cookies'); } catch (e) {}
+  if (!consent) setTimeout(() => banner.classList.remove('translate-y-full'), 1200);
+  function saveConsent(value) {
+    try { localStorage.setItem('recomly-cookies', value); } catch (e) {}
+    banner.classList.add('translate-y-full');
+    if (value === 'granted') {
+      loadMetaPixel();
+      fbq('consent', 'grant');
+      return;
+    }
+    if (window.fbq) fbq('consent', 'revoke');
+    const domain = location.hostname.replace(/^www\./, '');
+    ['_fbp', '_fbc'].forEach(name => { document.cookie = name + '=; Max-Age=0; path=/; domain=.' + domain; });
+  }
+  document.getElementById('cookie-ok').addEventListener('click', () => saveConsent('granted'));
+  document.getElementById('cookie-reject').addEventListener('click', () => saveConsent('denied'));
+  document.getElementById('cookie-settings').addEventListener('click', () => banner.classList.remove('translate-y-full'));
 
   // Download CTA: straight to the store on phones, scroll to the download section elsewhere
   const cls = document.documentElement.classList;
