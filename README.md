@@ -15,7 +15,7 @@ Sends phones to their store; other devices see both store buttons.
 
 ## `/business/download` (Recomly Business QR code target)
 
-Same as `/download`, for Recomly Business (App Store id6835423379, Play `com.recomly.business`). The printed QR code points to `https://recomly.app/business/download?utm_source=qr`, so this path must never change. `business/qr-download.svg` is that code.
+Redirects every device to the waiter panel, `https://business.recomly.app`. Recomly Business left the stores on 2026-12-04 and the waiter panel PWA is the main waiter client. The printed QR code points to `https://recomly.app/business/download?utm_source=qr`, so this path must never change. `business/qr-download.svg` is that code.
 
 ## Homepage
 

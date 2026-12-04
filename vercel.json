@@ -35,33 +35,7 @@
     },
     {
       "source": "/business/download",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(iPhone|iPod).*"
-        }
-      ],
-      "destination": "https://apps.apple.com/app/id6835423379",
-      "permanent": false
-    },
-    {
-      "source": "/business/download",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*Android.*"
-        }
-      ],
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*HuaweiBrowser.*"
-        }
-      ],
-      "destination": "https://play.google.com/store/apps/details?id=com.recomly.business",
+      "destination": "https://business.recomly.app",
       "permanent": false
     },
     {
