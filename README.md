@@ -21,6 +21,6 @@ Redirects every device to the waiter panel, `https://business.recomly.app`. Reco
 
 Store buttons in the hero and the download section. Phones see only their store; desktop sees both plus `qr-download.svg` (points to `https://recomly.app/download`).
 
-## `/v/<code>` (guest visit QR, Recomly Business)
+## `/v/<code>` (old guest visit link)
 
-With Recomly Business installed, the link opens the app (iOS associated domains, Android app link via the files in `.well-known/`). Without it, `vercel.json` sends Android to Play and everything else to the App Store. The page never redeems the code.
+Redirects every device to the waiter panel, `https://business.recomly.app/v/<code>`, which starts the visit. Guest QR codes link to the panel directly (REC-400), so this is only a fallback for old links. Recomly Business no longer claims these links: the files in `.well-known/` list only the guest app. The page never redeems the code.
